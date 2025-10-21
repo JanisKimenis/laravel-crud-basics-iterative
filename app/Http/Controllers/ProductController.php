@@ -17,42 +17,44 @@ class ProductController extends Controller
     }
 
     public function store(Request $request) {
-        $data = [
-            'name' => $request->name,
-            'quantity' => $request->quantity,
-            'description' => $request->description,
-        ];
+        try {
+            $data = $request->validate([
+                'name' => 'required|max:255',
+                'quantity' => 'required|integer',
+                'description' => 'required',
+        ]);
 
         $product = Product::create($data);
-        return redirect('/products/' . $product->id . '/show');
+
+        return redirect()->route('products.show', [$product])->with('success', 'Produkts veiksmīgi izveidots!');
+
+
+        }catch (ValidationException $e){
+            return redirect()->back()->withErrors($e->errors())->withInput();
+        }    
     }
 
-    public function show($id) {
-        $product = Product::find($id);
-        return view('products.show', ['singleProduct' => $product]);
+    public function show(Product $product) {
+        return view('products.show', compact('product'));
     }
 
-    public function destroy($id) {
-        $product = Product::find($id);
+    public function destroy(Product $product) {
         $product->delete();
-        return redirect('/products/');
+        return redirect()->route('products');
     }
 
-    public function edit($id) {
-        $product = Product::find($id);
-        return view('products.edit', ['singleProduct' => $product]);
+    public function edit(Product $product) {
+        return view('products.edit', compact('product'));
     }
 
-    public function update(Request $request, $id) {
-        $product = Product::find($id);
+    public function update(Request $request, Product $product) {
+        $data = $request->validate([
+                'name' => 'required|max:255',
+                'quantity' => 'required|integer',
+                'description' => 'required',
+        ]);
 
-        $data = [
-            'name' => $request->name,
-            'quantity' => $request->quantity,
-            'description' => $request->description,
-        ];
-
-        $product->update($data);
-        return redirect('/products/' . $product->id . '/show');
+    $product->update($data);
+    return redirect()->route('products.show', $product)->with('success', 'Product updated successfully!');
     }
 }

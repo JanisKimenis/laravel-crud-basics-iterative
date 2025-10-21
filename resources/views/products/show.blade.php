@@ -1,5 +1,7 @@
-<h1>{{ $singleProduct->name }}</h1>
-<h4>Quantity: {{ $singleProduct->quantity }}</h4>
-<p>{{ $singleProduct->description }}</p>
+<x-layout title="Produkta individuali">
+<h1>{{ $product->name }}</h1>
+<h4>Quantity: {{ $product->quantity }}</h4>
+<p>{{ $product->description }}</p>
 
-<a href="/products">Back to all product list</a>
+<a href="{{route('products')}}">Back to all product list</a>
+</x-layout>
